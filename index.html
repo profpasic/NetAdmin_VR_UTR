@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>NetAdmin VR - Uvod u računalne mreže</title>
+  <title>NetAdmin VR - 3D Mrežni Kokpit</title>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="levels.js"></script>
   <style>
-    body { margin: 0; font-family: 'Segoe UI', sans-serif; overflow: hidden; background: #0f172a; }
+    body { margin: 0; font-family: 'Segoe UI', sans-serif; overflow: hidden; background: #090d16; }
     #login-overlay {
       position: fixed; top: 0; left: 0; width: 100%; height: 100%;
       background: radial-gradient(circle at top, #1e293b, #090d16);
@@ -15,24 +15,22 @@
       z-index: 9999; padding: 20px; box-sizing: border-box;
     }
     .card {
-      background: rgba(30, 41, 59, 0.9); padding: 26px; border-radius: 14px;
-      width: 100%; max-width: 400px; border: 1px solid #38bdf8;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      background: rgba(30, 41, 59, 0.95); padding: 24px; border-radius: 14px;
+      width: 100%; max-width: 390px; border: 2px solid #38bdf8;
     }
     h2 { margin: 0 0 6px 0; color: #38bdf8; font-size: 20px; text-align: center; }
-    .subtitle { font-size: 12px; color: #94a3b8; text-align: center; margin-bottom: 16px; }
-    label { display: block; margin-top: 12px; font-size: 13px; color: #cbd5e1; }
+    .subtitle { font-size: 12px; color: #94a3b8; text-align: center; margin-bottom: 14px; }
+    label { display: block; margin-top: 10px; font-size: 13px; color: #cbd5e1; }
     input, select {
-      width: 100%; padding: 10px; margin-top: 5px; border-radius: 6px;
-      border: 1px solid #475569; background: #0f172a; color: white;
-      font-size: 15px; box-sizing: border-box;
+      width: 100%; padding: 10px; margin-top: 4px; border-radius: 6px;
+      border: 1px solid #475569; background: #0f172a; color: white; font-size: 15px; box-sizing: border-box;
     }
     button {
-      width: 100%; padding: 12px; margin-top: 20px; border: none; border-radius: 6px;
+      width: 100%; padding: 12px; margin-top: 18px; border: none; border-radius: 6px;
       background: #10b981; color: white; font-weight: bold; font-size: 16px; cursor: pointer;
     }
-    button:disabled { background: #475569; cursor: not-allowed; }
-    #server-status { font-size: 12px; color: #fbbf24; margin-top: 12px; text-align: center; }
+    button:disabled { background: #475569; }
+    #server-status { font-size: 12px; color: #fbbf24; margin-top: 10px; text-align: center; }
   </style>
 </head>
 <body>
@@ -40,8 +38,8 @@
   <!-- EKRAN ZA PRIJAVU -->
   <div id="login-overlay">
     <div class="card">
-      <h2>NetAdmin VR Simulator</h2>
-      <div class="subtitle">Gospodarska škola Buje | Uvod u računalne mreže</div>
+      <h2>NetAdmin VR - 3D Laboratorij</h2>
+      <div class="subtitle">Gospodarska škola Buje | Praktična simulacija</div>
 
       <label>Ime i prezime učenika:</label>
       <input type="text" id="student-name" placeholder="Upiši ime i prezime..." required>
@@ -53,184 +51,365 @@
         <option value="3.A - Tehničar za računalstvo">3.A - Tehničar za računalstvo</option>
       </select>
 
-      <label>Lozinka sata (od nastavnika):</label>
-      <input type="text" id="class-pass" placeholder="npr. UTR2026">
+      <label>Lozinka sata:</label>
+      <input type="text" id="class-pass" placeholder="UTR2026">
 
-      <div id="server-status">Povezivanje s Game Master tablicom...</div>
+      <div id="server-status">Spajanje na server vježbi...</div>
       <button id="start-btn" onclick="startGame()" disabled>UČITAVANJE...</button>
     </div>
   </div>
 
-  <!-- 3D VR SVIJET -->
+  <!-- 3D VR KOKPIT (SVE JE NA 0.9m - 1.1m OD UČENIKA RADI KRISTALNE ČITLJIVOSTI) -->
   <a-scene vr-mode-ui="enabled: true">
-    <!-- Kamera i nišan za upravljanje pogledom (1.5 sekunda) -->
-    <a-entity position="0 1.6 2.1">
-      <a-camera>
-        <a-cursor fuse="true" fuse-timeout="1500" color="#10b981"
-                  animation__fusing="property: scale; startEvents: fusing; dur: 1500; from: 1 1 1; to: 0.25 0.25 0.25"
-                  animation__mouseleave="property: scale; startEvents: mouseleave; dur: 200; to: 1 1 1">
+    
+    <!-- Kamera u centru kokpita (visina očiju 1.5m) -->
+    <a-entity position="0 1.5 0">
+      <a-camera look-controls>
+        <a-cursor fuse="true" fuse-timeout="1200" color="#00ff88"
+                  geometry="primitive: ring; radiusInner: 0.012; radiusOuter: 0.022"
+                  animation__fusing="property: scale; startEvents: fusing; dur: 1200; from: 1 1 1; to: 0.3 0.3 0.3"
+                  animation__mouseleave="property: scale; startEvents: mouseleave; dur: 150; to: 1 1 1">
         </a-cursor>
       </a-camera>
     </a-entity>
 
-    <!-- Okolina serverske sobe -->
+    <!-- Okolina sobe -->
     <a-sky color="#0b1120"></a-sky>
-    <a-plane position="0 0 0" rotation="-90 0 0" width="14" height="14" color="#1e293b"></a-plane>
-    <a-light type="ambient" intensity="0.8"></a-light>
-    <a-light type="point" position="0 3 2" intensity="0.9"></a-light>
+    <a-plane position="0 0 0" rotation="-90 0 0" width="8" height="8" color="#1e293b"></a-plane>
+    <a-light type="ambient" intensity="0.9"></a-light>
+    <a-light type="point" position="0 2.5 0" intensity="0.8"></a-light>
 
-    <!-- Komunikacijski ormar i mrežna oprema u pozadini (vizualni kontekst) -->
-    <a-box position="-1.8 1.0 -1.6" width="0.85" height="2.0" depth="0.65" color="#0f172a"></a-box>
-    <a-box position="-1.8 1.55 -1.26" width="0.72" height="0.14" depth="0.1" color="#0284c7">
-      <a-text value="CISCO SWITCH 2960" position="-0.32 0.09 0.06" scale="0.22 0.22 0.22" color="#fff"></a-text>
-    </a-box>
-    <a-box position="-1.8 1.8 -1.26" width="0.72" height="0.14" depth="0.1" color="#7c3aed">
-      <a-text value="CISCO ROUTER ISR" position="-0.32 0.09 0.06" scale="0.22 0.22 0.22" color="#fff"></a-text>
-    </a-box>
-
-    <!-- Svjetlosni mrežni paket koji putuje od ormara do radne stanice pri točnom odgovoru -->
-    <a-sphere id="net-packet" position="-1.8 1.55 -1.15" radius="0.05" color="#10b981" visible="false"></a-sphere>
-
-    <!-- GLAVNI INTERAKTIVNI HOLOGRAM ZADATKA (ispred učenika) -->
-    <a-plane position="0.2 1.75 -1.4" width="2.8" height="1.75" color="#0f172a" material="shader: flat; opacity: 0.95">
-      <!-- Naslov levela -->
-      <a-text id="vr-level-title" value="Učitavanje misije..." position="-1.3 0.72 0.01" scale="0.38 0.38 0.38" color="#38bdf8"></a-text>
-      <!-- Opis scenarija -->
-      <a-text id="vr-briefing" value="" position="-1.3 0.54 0.01" width="2.6" scale="0.32 0.32 0.32" color="#94a3b8"></a-text>
-      <!-- Pitanje / Korak -->
-      <a-text id="vr-prompt" value="" position="-1.3 0.26 0.01" width="2.5" scale="0.38 0.38 0.38" color="#f8fafc"></a-text>
-
-      <!-- 3 Interaktivna gumba za odabir pogledom -->
-      <a-box id="opt-0" class="clickable" position="0 -0.02 0.02" width="2.4" height="0.18" depth="0.03" color="#1e293b" onclick="chooseOption(0)">
-        <a-text id="opt-text-0" value="Opcija 1" position="-1.12 0 0.02" scale="0.34 0.34 0.34" color="#ffffff"></a-text>
-      </a-box>
-
-      <a-box id="opt-1" class="clickable" position="0 -0.25 0.02" width="2.4" height="0.18" depth="0.03" color="#1e293b" onclick="chooseOption(1)">
-        <a-text id="opt-text-1" value="Opcija 2" position="-1.12 0 0.02" scale="0.34 0.34 0.34" color="#ffffff"></a-text>
-      </a-box>
-
-      <a-box id="opt-2" class="clickable" position="0 -0.48 0.02" width="2.4" height="0.18" depth="0.03" color="#1e293b" onclick="chooseOption(2)">
-        <a-text id="opt-text-2" value="Opcija 3" position="-1.12 0 0.02" scale="0.34 0.34 0.34" color="#ffffff"></a-text>
-      </a-box>
-
-      <!-- Povratna informacija i bodovi -->
-      <a-text id="vr-feedback" value="Zadrži zelenu točkicu 1.5s na odabranom odgovoru." position="-1.3 -0.68 0.01" width="2.6" scale="0.32 0.32 0.32" color="#fbbf24"></a-text>
-      <a-text id="vr-score" value="Bodovi: 100 | Greške: 0" position="-1.3 -0.80 0.01" scale="0.32 0.32 0.32" color="#10b981"></a-text>
+    <!-- GORNJI STATUSNI DISPLAY (Iznad ormara, blizu na 1.05m, veliki tekst) -->
+    <a-plane position="0 2.02 -1.05" rotation="12 0 0" width="1.65" height="0.38" color="#020617" material="shader: flat">
+      <a-text id="hud-title" value="MISIJA" position="-0.78 0.11 0.01" width="1.55" scale="0.45 0.45 0.45" color="#38bdf8"></a-text>
+      <a-text id="hud-goal" value="Učitavanje..." position="-0.78 -0.01 0.01" width="1.55" scale="0.34 0.34 0.34" color="#f8fafc"></a-text>
+      <a-text id="hud-feedback" value="Zadrži pogled 1.2s na objektu za radnju." position="-0.78 -0.13 0.01" width="1.55" scale="0.36 0.36 0.36" color="#fbbf24"></a-text>
     </a-plane>
+
+    <!-- CENTRALNI KOMUNIKACIJSKI ORMAR (Na dohvat ruke: z = -1.0m) -->
+    <a-box position="0 1.15 -1.1" width="1.1" height="1.4" depth="0.3" color="#0f172a"></a-box>
+
+    <!-- 1. ROUTER (Gornji uređaj u ormaru) -->
+    <a-box position="0 1.68 -0.94" width="0.96" height="0.18" depth="0.08" color="#4c1d95">
+      <a-text value="CISCO ROUTER ISR (192.168.10.1)" position="-0.44 0.05 0.05" width="1.2" scale="0.36 0.36 0.36" color="#fff"></a-text>
+    </a-box>
+    <!-- Router Gig0/0 Port -->
+    <a-box id="rtr-gig0" class="clickable" position="0.32 1.65 -0.89" width="0.14" height="0.09" depth="0.03" color="#e2e8f0" onclick="interactDevice('RTR_GIG0')">
+      <a-text value="Gig0/0" position="-0.06 0.06 0.01" width="0.5" scale="0.3 0.3 0.3" color="#fff"></a-text>
+    </a-box>
+    <a-sphere id="led-rtr" position="0.32 1.72 -0.89" radius="0.016" color="#ef4444"></a-sphere>
+
+    <!-- 2. SWITCH (Srednji uređaj u ormaru) -->
+    <a-box position="0 1.38 -0.94" width="0.96" height="0.22" depth="0.08" color="#0369a1">
+      <a-text value="CISCO SWITCH 2960-24TT" position="-0.44 0.07 0.05" width="1.2" scale="0.36 0.36 0.36" color="#fff"></a-text>
+    </a-box>
+
+    <!-- Port 1 (Blagajna / Uprava) -->
+    <a-box id="sw-p1" class="clickable" position="-0.32 1.35 -0.89" width="0.14" height="0.10" depth="0.03" color="#e2e8f0" onclick="interactDevice('SW_P1')">
+      <a-text value="Port 1" position="-0.06 0.07 0.01" width="0.5" scale="0.32 0.32 0.32" color="#fff"></a-text>
+      <a-text id="lbl-p1" value="VLAN 1" position="-0.06 -0.07 0.01" width="0.5" scale="0.26 0.26 0.26" color="#94a3b8"></a-text>
+    </a-box>
+    <a-sphere id="led-p1" position="-0.32 1.43 -0.89" radius="0.016" color="#ef4444"></a-sphere>
+
+    <!-- Port 2 (Ured 2 / Gosti) -->
+    <a-box id="sw-p2" class="clickable" position="-0.10 1.35 -0.89" width="0.14" height="0.10" depth="0.03" color="#e2e8f0" onclick="interactDevice('SW_P2')">
+      <a-text value="Port 2" position="-0.06 0.07 0.01" width="0.5" scale="0.32 0.32 0.32" color="#fff"></a-text>
+      <a-text id="lbl-p2" value="VLAN 1" position="-0.06 -0.07 0.01" width="0.5" scale="0.26 0.26 0.26" color="#94a3b8"></a-text>
+    </a-box>
+    <a-sphere id="led-p2" position="-0.10 1.43 -0.89" radius="0.016" color="#ef4444"></a-sphere>
+
+    <!-- Port 24 (Uplink / Trunk) -->
+    <a-box id="sw-p24" class="clickable" position="0.12 1.35 -0.89" width="0.14" height="0.10" depth="0.03" color="#e2e8f0" onclick="interactDevice('SW_P24')">
+      <a-text value="Port 24" position="-0.06 0.07 0.01" width="0.5" scale="0.32 0.32 0.32" color="#fff"></a-text>
+      <a-text id="lbl-p24" value="Access" position="-0.06 -0.07 0.01" width="0.5" scale="0.26 0.26 0.26" color="#94a3b8"></a-text>
+    </a-box>
+    <a-sphere id="led-p24" position="0.12 1.43 -0.89" radius="0.016" color="#ef4444"></a-sphere>
+
+    <!-- SFP Port 25 (Optika za Skladište 140m) -->
+    <a-box id="sw-sfp25" class="clickable" position="0.34 1.35 -0.89" width="0.14" height="0.10" depth="0.03" color="#fbbf24" onclick="interactDevice('SW_SFP25')">
+      <a-text value="SFP 25" position="-0.06 0.07 0.01" width="0.5" scale="0.32 0.32 0.32" color="#fbbf24"></a-text>
+      <a-text value="Optika" position="-0.06 -0.07 0.01" width="0.5" scale="0.26 0.26 0.26" color="#fff"></a-text>
+    </a-box>
+    <a-sphere id="led-sfp25" position="0.34 1.43 -0.89" radius="0.016" color="#ef4444"></a-sphere>
+
+    <!-- VIZUALNI 3D KABEL U ORMARU (Prikazuje se kad učenik spoji Uplink) -->
+    <a-cylinder id="cable-visual-uplink" position="0.22 1.50 -0.86" rotation="0 0 -32" radius="0.012" height="0.36" color="#10b981" visible="false"></a-cylinder>
+    <!-- Oštećeni kabel za Level 2 -->
+    <a-cylinder id="broken-cable" class="clickable" position="-0.10 1.15 -0.86" rotation="0 0 15" radius="0.016" height="0.4" color="#ef4444" visible="false" onclick="interactDevice('BROKEN_CABLE')">
+      <a-text value="OSTECEN KABEL! (Klikni za zamjenu)" position="-0.25 -0.22 0.02" width="0.8" scale="0.32 0.32 0.32" color="#ef4444"></a-text>
+    </a-cylinder>
+
+    <!-- LIJEVI RADNI STOL S ALATIMA I KABLOVIMA (Zakrenut prema učeniku na 0.95m) -->
+    <a-entity position="-0.95 1.15 -0.55" rotation="0 45 0">
+      <a-box position="0 -0.25 0" width="0.9" height="0.5" depth="0.45" color="#334155"></a-box>
+      <a-text value="ALATI I KABLOVI (Odaberi):" position="-0.42 0.25 0" width="1.1" scale="0.38 0.38 0.38" color="#38bdf8"></a-text>
+
+      <!-- UTP Cat6 -->
+      <a-box class="clickable" position="-0.28 0.08 0" width="0.24" height="0.18" depth="0.15" color="#10b981" onclick="pickTool('UTP')">
+        <a-text value="UTP Cat6\n(do 100m)" position="-0.10 0 0.08" width="0.4" scale="0.28 0.28 0.28" color="#fff"></a-text>
+      </a-box>
+
+      <!-- Optika LC -->
+      <a-box class="clickable" position="0 0.08 0" width="0.24" height="0.18" depth="0.15" color="#f59e0b" onclick="pickTool('FIBER')">
+        <a-text value="Optika LC\n(> 100m)" position="-0.10 0 0.08" width="0.4" scale="0.28 0.28 0.28" color="#fff"></a-text>
+      </a-box>
+
+      <!-- Ispravan zamjenski kabel (za Level 2) -->
+      <a-box class="clickable" position="0.28 0.08 0" width="0.24" height="0.18" depth="0.15" color="#3b82f6" onclick="pickTool('NEW_PATCH')">
+        <a-text value="Novi Patch\nKabel" position="-0.10 0 0.08" width="0.4" scale="0.28 0.28 0.28" color="#fff"></a-text>
+      </a-box>
+    </a-entity>
+
+    <!-- DESNI RADNI MONITOR / KONZOLA (Zakrenut prema učeniku na 0.95m) -->
+    <a-entity position="0.95 1.35 -0.55" rotation="0 -45 0">
+      <a-plane width="1.05" height="0.85" color="#020617" material="shader: flat">
+        <a-text id="console-title" value="TERMINAL / POSTAVKE" position="-0.48 0.34 0.01" width="1.1" scale="0.38 0.38 0.38" color="#38bdf8"></a-text>
+        <a-text id="console-info" value="Odaberi port na switchu ili provjeri IP postavke." position="-0.48 0.20 0.01" width="0.95" scale="0.32 0.32 0.32" color="#e2e8f0"></a-text>
+
+        <!-- Kontrole za Level 2 (Gateway popravak) -->
+        <a-entity id="panel-level2" visible="false">
+          <a-box class="clickable" position="0 0.02 0.02" width="0.85" height="0.14" depth="0.02" color="#1e293b" onclick="fixGateway('192.168.20.1')">
+            <a-text value="Gateway: 192.168.20.1 (Trenutno)" position="-0.38 0 0.02" width="0.9" scale="0.32 0.32 0.32" color="#ef4444"></a-text>
+          </a-box>
+          <a-box class="clickable" position="0 -0.16 0.02" width="0.85" height="0.14" depth="0.02" color="#059669" onclick="fixGateway('192.168.10.1')">
+            <a-text value="Postavi Gateway: 192.168.10.1" position="-0.38 0 0.02" width="0.9" scale="0.32 0.32 0.32" color="#fff"></a-text>
+          </a-box>
+        </a-entity>
+
+        <!-- Kontrole za Level 3 (VLAN konfiguracija aktivnog porta) -->
+        <a-entity id="panel-level3" visible="false">
+          <a-box class="clickable" position="0 0.04 0.02" width="0.85" height="0.13" depth="0.02" color="#0284c7" onclick="setPortVlan(10)">
+            <a-text value="switchport access vlan 10 (Uprava)" position="-0.39 0 0.02" width="0.9" scale="0.3 0.3 0.3" color="#fff"></a-text>
+          </a-box>
+          <a-box class="clickable" position="0 -0.12 0.02" width="0.85" height="0.13" depth="0.02" color="#d97706" onclick="setPortVlan(20)">
+            <a-text value="switchport access vlan 20 (Gosti)" position="-0.39 0 0.02" width="0.9" scale="0.3 0.3 0.3" color="#fff"></a-text>
+          </a-box>
+          <a-box class="clickable" position="0 -0.28 0.02" width="0.85" height="0.13" depth="0.02" color="#7c3aed" onclick="setPortVlan('TRUNK')">
+            <a-text value="switchport mode trunk (Uplink)" position="-0.39 0 0.02" width="0.9" scale="0.3 0.3 0.3" color="#fff"></a-text>
+          </a-box>
+        </a-entity>
+      </a-plane>
+    </a-entity>
+
+    <!-- Animirani mrežni paket za vizualizaciju prometa -->
+    <a-sphere id="traffic-orb" position="-0.32 1.35 -0.84" radius="0.025" color="#10b981" visible="false"></a-sphere>
+
   </a-scene>
 
   <script>
-    // ZALIJEPI SVOJ GOOGLE APPS SCRIPT WEB APP URL (/exec):
     const GAS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxwX_Ze8YeDFgeK920zLxKZun3Ya5-mVuBlsPO-CT945eVxSd9LXi3Q1Iaxlamm0Jvk/exec";
 
     let serverConfig = { level: 1, lozinka: "UTR2026" };
-    let session = {
-      ucenik: "", razred: "", levelId: 1,
-      stepIndex: 0, score: 100, errors: 0, finished: false
+    let game = {
+      ucenik: "", razred: "", level: 1,
+      selectedTool: null,
+      selectedPort: null,
+      completedTasks: {},
+      score: 100, errors: 0, finished: false
     };
 
-    // Automatsko dohvaćanje aktivnog levela iz Google tablice pri otvaranju stranice
     window.onload = function() {
       if (!GAS_WEBHOOK_URL.startsWith("http")) {
-        document.getElementById("server-status").innerText = "Demo način rada (nije unesen Apps Script URL) - Aktivni Level: 1";
+        document.getElementById("server-status").innerText = "Spremno! Aktivni Level: 1";
         document.getElementById("start-btn").disabled = false;
-        document.getElementById("start-btn").innerText = "POKRENI VR MISIJU (LEVEL 1)";
+        document.getElementById("start-btn").innerText = "ULAZ U VR KOKPIT (LEVEL 1)";
         return;
       }
-
       fetch(GAS_WEBHOOK_URL)
-        .then(res => res.json())
-        .then(data => {
-          serverConfig.level = data.level || 1;
-          serverConfig.lozinka = String(data.lozinka || "UTR2026");
-          document.getElementById("server-status").innerText = `Povezano! Nastavnik je aktivirao: Level ${serverConfig.level}`;
+        .then(r => r.json())
+        .then(d => {
+          serverConfig.level = d.level || 1;
+          serverConfig.lozinka = String(d.lozinka || "UTR2026");
+          document.getElementById("server-status").innerText = `Aktivna misija nastavnika: Level ${serverConfig.level}`;
           document.getElementById("start-btn").disabled = false;
-          document.getElementById("start-btn").innerText = `POKRENI VR MISIJU (LEVEL ${serverConfig.level})`;
+          document.getElementById("start-btn").innerText = `ULAZ U VR KOKPIT (LEVEL ${serverConfig.level})`;
         })
         .catch(() => {
-          document.getElementById("server-status").innerText = "Offline način - Aktivni Level: 1";
           document.getElementById("start-btn").disabled = false;
-          document.getElementById("start-btn").innerText = "POKRENI VR MISIJU (LEVEL 1)";
+          document.getElementById("start-btn").innerText = "ULAZ U VR KOKPIT (LEVEL 1)";
         });
     };
 
     function startGame() {
       const name = document.getElementById("student-name").value.trim();
       const pass = document.getElementById("class-pass").value.trim();
+      if (!name) { alert("Upiši ime i prezime!"); return; }
+      if (pass !== serverConfig.lozinka) { alert("Pogrešna lozinka sata!"); return; }
 
-      if (!name) { alert("Upiši svoje ime i prezime!"); return; }
-      if (pass !== serverConfig.lozinka) { alert("Pogrešna lozinka sata! Pitaj nastavnika."); return; }
-
-      session.ucenik = name;
-      session.razred = document.getElementById("student-class").value;
-      session.levelId = LEVELS[serverConfig.level] ? serverConfig.level : 1;
+      game.ucenik = name;
+      game.razred = document.getElementById("student-class").value;
+      game.level = MISSIONS[serverConfig.level] ? serverConfig.level : 1;
 
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         DeviceOrientationEvent.requestPermission().catch(console.error);
       }
 
       document.getElementById("login-overlay").style.display = "none";
-      loadStep();
+      setupLevelScene();
     }
 
-    function loadStep() {
-      const lvl = LEVELS[session.levelId];
-      const step = lvl.steps[session.stepIndex];
+    function setupLevelScene() {
+      const m = MISSIONS[game.level];
+      document.getElementById("hud-title").setAttribute("value", m.title);
+      document.getElementById("hud-goal").setAttribute("value", m.goal);
 
-      document.getElementById("vr-level-title").setAttribute("value", lvl.title);
-      document.getElementById("vr-briefing").setAttribute("value", lvl.briefing);
-      document.getElementById("vr-prompt").setAttribute("value", step.prompt);
-
-      step.options.forEach((opt, idx) => {
-        document.getElementById(`opt-text-${idx}`).setAttribute("value", opt.label);
-        document.getElementById(`opt-${idx}`).setAttribute("color", "#1e293b");
-      });
-    }
-
-    function chooseOption(idx) {
-      if (session.finished) return;
-      const lvl = LEVELS[session.levelId];
-      const step = lvl.steps[session.stepIndex];
-      const chosen = step.options[idx];
-
-      if (chosen.correct) {
-        document.getElementById(`opt-${idx}`).setAttribute("color", "#059669");
-        document.getElementById("vr-feedback").setAttribute("value", chosen.feedback);
-        document.getElementById("vr-feedback").setAttribute("color", "#34d399");
-        animatePacket();
-
-        setTimeout(() => {
-          session.stepIndex++;
-          if (session.stepIndex < lvl.steps.length) {
-            document.getElementById("vr-feedback").setAttribute("value", "Odaberi sljedeći korak pogledom...");
-            document.getElementById("vr-feedback").setAttribute("color", "#fbbf24");
-            loadStep();
-          } else {
-            finishLevel();
-          }
-        }, 2000);
-      } else {
-        session.errors += 1;
-        session.score = Math.max(0, session.score - 15);
-        document.getElementById(`opt-${idx}`).setAttribute("color", "#dc2626");
-        document.getElementById("vr-feedback").setAttribute("value", chosen.feedback);
-        document.getElementById("vr-feedback").setAttribute("color", "#f87171");
-        document.getElementById("vr-score").setAttribute("value", `Bodovi: ${session.score} | Greške: ${session.errors}`);
+      if (game.level === 2) {
+        // Postavi scenu s kvarovima
+        document.getElementById("broken-cable").setAttribute("visible", "true");
+        document.getElementById("led-p1").setAttribute("color", "#00ff00");
+        document.getElementById("panel-level2").setAttribute("visible", "true");
+        document.getElementById("console-title").setAttribute("value", "DIJAGNOSTIKA PC-1 (IP: 192.168.10.15)");
+        document.getElementById("console-info").setAttribute("value", "GRESKA: Nema izlaza na internet! Provjeri Gateway i ormar.");
+      } else if (game.level === 3) {
+        // Postavi scenu gdje su svi portovi spojeni, ali VLAN-ovi nisu odvojeni
+        document.getElementById("led-p1").setAttribute("color", "#fbbf24");
+        document.getElementById("led-p2").setAttribute("color", "#fbbf24");
+        document.getElementById("led-p24").setAttribute("color", "#fbbf24");
+        document.getElementById("cable-visual-uplink").setAttribute("visible", "true");
+        document.getElementById("panel-level3").setAttribute("visible", "true");
+        document.getElementById("console-title").setAttribute("value", "CISCO IOS CLI KONZOLA");
+        document.getElementById("console-info").setAttribute("value", "Prvo pogledaj u Port 1, Port 2 ili Port 24 na switchu!");
       }
     }
 
-    function animatePacket() {
-      const pkt = document.getElementById("net-packet");
-      pkt.setAttribute("visible", "true");
-      pkt.setAttribute("animation", "property: position; from: -1.8 1.55 -1.15; to: 0.2 1.75 -1.35; dur: 1200; easing: easeOutQuad");
-      setTimeout(() => pkt.setAttribute("visible", "false"), 1300);
+    function setFeedback(msg, isError = false) {
+      const el = document.getElementById("hud-feedback");
+      el.setAttribute("value", msg);
+      el.setAttribute("color", isError ? "#f87171" : "#34d399");
+      if (isError) {
+        game.errors++;
+        game.score = Math.max(0, game.score - 10);
+      }
     }
 
-    function finishLevel() {
-      session.finished = true;
-      document.getElementById("vr-prompt").setAttribute("value", "MISIJA USPJEŠNO ZAVRŠENA! Možeš skinuti VR naočale.");
-      document.getElementById("vr-feedback").setAttribute("value", "Rezultat i prijedlog ocjene su poslani u nastavnikovu tablicu.");
-      document.getElementById("vr-score").setAttribute("value", `Konačni bodovi: ${session.score} / 100 | Greške: ${session.errors}`);
+    function pickTool(tool) {
+      game.selectedTool = tool;
+      setFeedback(`U ruci držiš: ${tool}. Sada pogledaj u odgovarajući port na ormaru!`);
+    }
+
+    function interactDevice(target) {
+      if (game.finished) return;
+
+      // --- LOGIKA ZA LEVEL 1: FIZIČKO KABLIRANJE ---
+      if (game.level === 1) {
+        if (!game.selectedTool) {
+          setFeedback("Prvo odaberi kabel na stolu lijevo (UTP ili Optika)!", true);
+          return;
+        }
+        if (target === "SW_P1") {
+          if (game.selectedTool === "UTP") {
+            markTaskDone("p1", "TOCNO! Blagajna (15m) spojena UTP kabelom na Port 1.");
+            document.getElementById("led-p1").setAttribute("color", "#00ff00");
+            document.getElementById("sw-p1").setAttribute("color", "#10b981");
+          } else {
+            setFeedback("GRESKA! Za ured (15m) i RJ45 port koristi UTP Cat6, ne optiku!", true);
+          }
+        } else if (target === "SW_SFP25") {
+          if (game.selectedTool === "FIBER") {
+            markTaskDone("sfp25", "TOCNO! Skladište (140m) spojeno Optikom na SFP Port 25.");
+            document.getElementById("led-sfp25").setAttribute("color", "#00ff00");
+            document.getElementById("sw-sfp25").setAttribute("color", "#10b981");
+          } else {
+            setFeedback("GRESKA! UTP gubi signal preko 100m! Za 140m uzmi Optiku LC.", true);
+          }
+        } else if (target === "SW_P24" || target === "RTR_GIG0") {
+          if (game.selectedTool === "UTP") {
+            markTaskDone("uplink", "TOCNO! Switch Port 24 spojen na Router Gig0/0.");
+            document.getElementById("led-p24").setAttribute("color", "#00ff00");
+            document.getElementById("led-rtr").setAttribute("color", "#00ff00");
+            document.getElementById("cable-visual-uplink").setAttribute("visible", "true");
+          } else {
+            setFeedback("GRESKA! Za Uplink između Switcha i Routera uzmi UTP Cat6.", true);
+          }
+        }
+      }
+
+      // --- LOGIKA ZA LEVEL 2: TROUBLESHOOTING ---
+      else if (game.level === 2) {
+        if (target === "BROKEN_CABLE") {
+          if (game.selectedTool === "NEW_PATCH") {
+            document.getElementById("broken-cable").setAttribute("color", "#10b981");
+            document.getElementById("led-p2").setAttribute("color", "#00ff00");
+            markTaskDone("fix_cable", "KVAR 1 RIJESEN! Oštećeni kabel zamijenjen novim.");
+          } else {
+            setFeedback("Prvo uzmi 'Novi Patch Kabel' sa stola lijevo za zamjenu!", true);
+          }
+        } else if (target === "RTR_GIG0") {
+          document.getElementById("led-rtr").setAttribute("color", "#00ff00");
+          document.getElementById("rtr-gig0").setAttribute("color", "#10b981");
+          markTaskDone("fix_rtr", "KVAR 2 RIJESEN! Sučelje Gig0/0 na Routeru je podignuto (UP).");
+        }
+      }
+
+      // --- LOGIKA ZA LEVEL 3: VLAN SEGMENTACIJA ---
+      else if (game.level === 3) {
+        if (target === "SW_P1" || target === "SW_P2" || target === "SW_P24") {
+          game.selectedPort = target;
+          document.getElementById("console-info").setAttribute("value", `Odabran: ${target}. Sada odaberi naredbu ispod!`);
+          setFeedback(`Odabran ${target}. Pogledaj na monitor desno i dodijeli VLAN/Trunk.`);
+        }
+      }
+    }
+
+    function fixGateway(ip) {
+      if (game.level !== 2 || game.finished) return;
+      if (ip === "192.168.10.1") {
+        document.getElementById("console-info").setAttribute("value", "Gateway 192.168.10.1 postavljen! Ping prema Routeru radi.");
+        markTaskDone("fix_gw", "KVAR 3 RIJESEN! Default Gateway ispravljen na 192.168.10.1.");
+      } else {
+        setFeedback("To je stari krivi Gateway (druga podmreža)! Odaberi 192.168.10.1.", true);
+      }
+    }
+
+    function setPortVlan(val) {
+      if (game.level !== 3 || game.finished) return;
+      if (!game.selectedPort) {
+        setFeedback("Prvo pogledaj u Port 1, Port 2 ili Port 24 na switchu!", true);
+        return;
+      }
+
+      if (game.selectedPort === "SW_P1" && val === 10) {
+        document.getElementById("lbl-p1").setAttribute("value", "VLAN 10");
+        document.getElementById("lbl-p1").setAttribute("color", "#38bdf8");
+        document.getElementById("led-p1").setAttribute("color", "#00ff00");
+        markTaskDone("vlan10", "TOCNO! Port 1 dodijeljen u VLAN 10 (Uprava).");
+      } else if (game.selectedPort === "SW_P2" && val === 20) {
+        document.getElementById("lbl-p2").setAttribute("value", "VLAN 20");
+        document.getElementById("lbl-p2").setAttribute("color", "#fbbf24");
+        document.getElementById("led-p2").setAttribute("color", "#00ff00");
+        markTaskDone("vlan20", "TOCNO! Port 2 dodijeljen u VLAN 20 (Gosti).");
+      } else if (game.selectedPort === "SW_P24" && val === "TRUNK") {
+        document.getElementById("lbl-p24").setAttribute("value", "TRUNK");
+        document.getElementById("lbl-p24").setAttribute("color", "#c084fc");
+        document.getElementById("led-p24").setAttribute("color", "#00ff00");
+        markTaskDone("trunk", "TOCNO! Port 24 postavljen u 802.1Q TRUNK prema Routeru.");
+      } else {
+        setFeedback(`POGRESNA NAREDBA za ${game.selectedPort}! Provjeri zahtjeve misije.`, true);
+      }
+    }
+
+    function markTaskDone(taskKey, msg) {
+      game.completedTasks[taskKey] = true;
+      setFeedback(msg, false);
+      pulsePacket();
+
+      const doneCount = Object.keys(game.completedTasks).length;
+      if (doneCount >= MISSIONS[game.level].totalTasks) {
+        finishMission();
+      }
+    }
+
+    function pulsePacket() {
+      const orb = document.getElementById("traffic-orb");
+      orb.setAttribute("visible", "true");
+      orb.setAttribute("animation", "property: position; from: -0.32 1.35 -0.84; to: 0.32 1.65 -0.84; dur: 900; dir: alternate; loop: 2");
+      setTimeout(() => orb.setAttribute("visible", "false"), 1900);
+    }
+
+    function finishMission() {
+      game.finished = true;
+      document.getElementById("hud-title").setAttribute("value", `MISIJA ZAVRSENA! Bodovi: ${game.score}/100 | Greske: ${game.errors}`);
+      document.getElementById("hud-goal").setAttribute("value", "Svi sustavi rade ispravno. Mozes skinuti VR naocale!");
 
       if (GAS_WEBHOOK_URL.startsWith("http")) {
         fetch(GAS_WEBHOOK_URL, {
@@ -238,11 +417,11 @@
           mode: "no-cors",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            ucenik: session.ucenik,
-            razred: session.razred,
-            level: session.levelId,
-            bodovi: session.score,
-            greske: session.errors
+            ucenik: game.ucenik,
+            razred: game.razred,
+            level: game.level,
+            bodovi: game.score,
+            greske: game.errors
           })
         });
       }
