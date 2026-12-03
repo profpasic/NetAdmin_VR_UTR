@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>NetAdmin VR - Uvod u računalne mreže</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="levels.js"></script>
+  <style>
+    body { margin: 0; font-family: 'Segoe UI', sans-serif; overflow: hidden; background: #0f172a; }
+    #login-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: radial-gradient(circle at top, #1e293b, #090d16);
+      color: #f8fafc; display: flex; align-items: center; justify-content: center;
+      z-index: 9999; padding: 20px; box-sizing: border-box;
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.9); padding: 26px; border-radius: 14px;
+      width: 100%; max-width: 400px; border: 1px solid #38bdf8;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+    h2 { margin: 0 0 6px 0; color: #38bdf8; font-size: 20px; text-align: center; }
+    .subtitle { font-size: 12px; color: #94a3b8; text-align: center; margin-bottom: 16px; }
+    label { display: block; margin-top: 12px; font-size: 13px; color: #cbd5e1; }
+    input, select {
+      width: 100%; padding: 10px; margin-top: 5px; border-radius: 6px;
+      border: 1px solid #475569; background: #0f172a; color: white;
+      font-size: 15px; box-sizing: border-box;
+    }
+    button {
+      width: 100%; padding: 12px; margin-top: 20px; border: none; border-radius: 6px;
+      background: #10b981; color: white; font-weight: bold; font-size: 16px; cursor: pointer;
+    }
+    button:disabled { background: #475569; cursor: not-allowed; }
+    #server-status { font-size: 12px; color: #fbbf24; margin-top: 12px; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <!-- EKRAN ZA PRIJAVU -->
+  <div id="login-overlay">
+    <div class="card">
+      <h2>NetAdmin VR Simulator</h2>
+      <div class="subtitle">Gospodarska škola Buje | Uvod u računalne mreže</div>
+
+      <label>Ime i prezime učenika:</label>
+      <input type="text" id="student-name" placeholder="Upiši ime i prezime..." required>
+
+      <label>Razred:</label>
+      <select id="student-class">
+        <option value="2.A - Tehničar za računalstvo">2.A - Tehničar za računalstvo</option>
+        <option value="1.A - Tehničar za računalstvo">1.A - Tehničar za računalstvo</option>
+        <option value="3.A - Tehničar za računalstvo">3.A - Tehničar za računalstvo</option>
+      </select>
+
+      <label>Lozinka sata (od nastavnika):</label>
+      <input type="text" id="class-pass" placeholder="npr. UTR2026">
+
+      <div id="server-status">Povezivanje s Game Master tablicom...</div>
+      <button id="start-btn" onclick="startGame()" disabled>UČITAVANJE...</button>
+    </div>
+  </div>
+
+  <!-- 3D VR SVIJET -->
+  <a-scene vr-mode-ui="enabled: true">
+    <!-- Kamera i nišan za upravljanje pogledom (1.5 sekunda) -->
+    <a-entity position="0 1.6 2.1">
+      <a-camera>
+        <a-cursor fuse="true" fuse-timeout="1500" color="#10b981"
+                  animation__fusing="property: scale; startEvents: fusing; dur: 1500; from: 1 1 1; to: 0.25 0.25 0.25"
+                  animation__mouseleave="property: scale; startEvents: mouseleave; dur: 200; to: 1 1 1">
+        </a-cursor>
+      </a-camera>
+    </a-entity>
+
+    <!-- Okolina serverske sobe -->
+    <a-sky color="#0b1120"></a-sky>
+    <a-plane position="0 0 0" rotation="-90 0 0" width="14" height="14" color="#1e293b"></a-plane>
+    <a-light type="ambient" intensity="0.8"></a-light>
+    <a-light type="point" position="0 3 2" intensity="0.9"></a-light>
+
+    <!-- Komunikacijski ormar i mrežna oprema u pozadini (vizualni kontekst) -->
+    <a-box position="-1.8 1.0 -1.6" width="0.85" height="2.0" depth="0.65" color="#0f172a"></a-box>
+    <a-box position="-1.8 1.55 -1.26" width="0.72" height="0.14" depth="0.1" color="#0284c7">
+      <a-text value="CISCO SWITCH 2960" position="-0.32 0.09 0.06" scale="0.22 0.22 0.22" color="#fff"></a-text>
+    </a-box>
+    <a-box position="-1.8 1.8 -1.26" width="0.72" height="0.14" depth="0.1" color="#7c3aed">
+      <a-text value="CISCO ROUTER ISR" position="-0.32 0.09 0.06" scale="0.22 0.22 0.22" color="#fff"></a-text>
+    </a-box>
+
+    <!-- Svjetlosni mrežni paket koji putuje od ormara do radne stanice pri točnom odgovoru -->
+    <a-sphere id="net-packet" position="-1.8 1.55 -1.15" radius="0.05" color="#10b981" visible="false"></a-sphere>
+
+    <!-- GLAVNI INTERAKTIVNI HOLOGRAM ZADATKA (ispred učenika) -->
+    <a-plane position="0.2 1.75 -1.4" width="2.8" height="1.75" color="#0f172a" material="shader: flat; opacity: 0.95">
+      <!-- Naslov levela -->
+      <a-text id="vr-level-title" value="Učitavanje misije..." position="-1.3 0.72 0.01" scale="0.38 0.38 0.38" color="#38bdf8"></a-text>
+      <!-- Opis scenarija -->
+      <a-text id="vr-briefing" value="" position="-1.3 0.54 0.01" width="2.6" scale="0.32 0.32 0.32" color="#94a3b8"></a-text>
+      <!-- Pitanje / Korak -->
+      <a-text id="vr-prompt" value="" position="-1.3 0.26 0.01" width="2.5" scale="0.38 0.38 0.38" color="#f8fafc"></a-text>
+
+      <!-- 3 Interaktivna gumba za odabir pogledom -->
+      <a-box id="opt-0" class="clickable" position="0 -0.02 0.02" width="2.4" height="0.18" depth="0.03" color="#1e293b" onclick="chooseOption(0)">
+        <a-text id="opt-text-0" value="Opcija 1" position="-1.12 0 0.02" scale="0.34 0.34 0.34" color="#ffffff"></a-text>
+      </a-box>
+
+      <a-box id="opt-1" class="clickable" position="0 -0.25 0.02" width="2.4" height="0.18" depth="0.03" color="#1e293b" onclick="chooseOption(1)">
+        <a-text id="opt-text-1" value="Opcija 2" position="-1.12 0 0.02" scale="0.34 0.34 0.34" color="#ffffff"></a-text>
+      </a-box>
+
+      <a-box id="opt-2" class="clickable" position="0 -0.48 0.02" width="2.4" height="0.18" depth="0.03" color="#1e293b" onclick="chooseOption(2)">
+        <a-text id="opt-text-2" value="Opcija 3" position="-1.12 0 0.02" scale="0.34 0.34 0.34" color="#ffffff"></a-text>
+      </a-box>
+
+      <!-- Povratna informacija i bodovi -->
+      <a-text id="vr-feedback" value="Zadrži zelenu točkicu 1.5s na odabranom odgovoru." position="-1.3 -0.68 0.01" width="2.6" scale="0.32 0.32 0.32" color="#fbbf24"></a-text>
+      <a-text id="vr-score" value="Bodovi: 100 | Greške: 0" position="-1.3 -0.80 0.01" scale="0.32 0.32 0.32" color="#10b981"></a-text>
+    </a-plane>
+  </a-scene>
+
+  <script>
+    // ZALIJEPI SVOJ GOOGLE APPS SCRIPT WEB APP URL (/exec):
+    const GAS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxwX_Ze8YeDFgeK920zLxKZun3Ya5-mVuBlsPO-CT945eVxSd9LXi3Q1Iaxlamm0Jvk/exec";
+
+    let serverConfig = { level: 1, lozinka: "UTR2026" };
+    let session = {
+      ucenik: "", razred: "", levelId: 1,
+      stepIndex: 0, score: 100, errors: 0, finished: false
+    };
+
+    // Automatsko dohvaćanje aktivnog levela iz Google tablice pri otvaranju stranice
+    window.onload = function() {
+      if (!GAS_WEBHOOK_URL.startsWith("http")) {
+        document.getElementById("server-status").innerText = "Demo način rada (nije unesen Apps Script URL) - Aktivni Level: 1";
+        document.getElementById("start-btn").disabled = false;
+        document.getElementById("start-btn").innerText = "POKRENI VR MISIJU (LEVEL 1)";
+        return;
+      }
+
+      fetch(GAS_WEBHOOK_URL)
+        .then(res => res.json())
+        .then(data => {
+          serverConfig.level = data.level || 1;
+          serverConfig.lozinka = String(data.lozinka || "UTR2026");
+          document.getElementById("server-status").innerText = `Povezano! Nastavnik je aktivirao: Level ${serverConfig.level}`;
+          document.getElementById("start-btn").disabled = false;
+          document.getElementById("start-btn").innerText = `POKRENI VR MISIJU (LEVEL ${serverConfig.level})`;
+        })
+        .catch(() => {
+          document.getElementById("server-status").innerText = "Offline način - Aktivni Level: 1";
+          document.getElementById("start-btn").disabled = false;
+          document.getElementById("start-btn").innerText = "POKRENI VR MISIJU (LEVEL 1)";
+        });
+    };
+
+    function startGame() {
+      const name = document.getElementById("student-name").value.trim();
+      const pass = document.getElementById("class-pass").value.trim();
+
+      if (!name) { alert("Upiši svoje ime i prezime!"); return; }
+      if (pass !== serverConfig.lozinka) { alert("Pogrešna lozinka sata! Pitaj nastavnika."); return; }
+
+      session.ucenik = name;
+      session.razred = document.getElementById("student-class").value;
+      session.levelId = LEVELS[serverConfig.level] ? serverConfig.level : 1;
+
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().catch(console.error);
+      }
+
+      document.getElementById("login-overlay").style.display = "none";
+      loadStep();
+    }
+
+    function loadStep() {
+      const lvl = LEVELS[session.levelId];
+      const step = lvl.steps[session.stepIndex];
+
+      document.getElementById("vr-level-title").setAttribute("value", lvl.title);
+      document.getElementById("vr-briefing").setAttribute("value", lvl.briefing);
+      document.getElementById("vr-prompt").setAttribute("value", step.prompt);
+
+      step.options.forEach((opt, idx) => {
+        document.getElementById(`opt-text-${idx}`).setAttribute("value", opt.label);
+        document.getElementById(`opt-${idx}`).setAttribute("color", "#1e293b");
+      });
+    }
+
+    function chooseOption(idx) {
+      if (session.finished) return;
+      const lvl = LEVELS[session.levelId];
+      const step = lvl.steps[session.stepIndex];
+      const chosen = step.options[idx];
+
+      if (chosen.correct) {
+        document.getElementById(`opt-${idx}`).setAttribute("color", "#059669");
+        document.getElementById("vr-feedback").setAttribute("value", chosen.feedback);
+        document.getElementById("vr-feedback").setAttribute("color", "#34d399");
+        animatePacket();
+
+        setTimeout(() => {
+          session.stepIndex++;
+          if (session.stepIndex < lvl.steps.length) {
+            document.getElementById("vr-feedback").setAttribute("value", "Odaberi sljedeći korak pogledom...");
+            document.getElementById("vr-feedback").setAttribute("color", "#fbbf24");
+            loadStep();
+          } else {
+            finishLevel();
+          }
+        }, 2000);
+      } else {
+        session.errors += 1;
+        session.score = Math.max(0, session.score - 15);
+        document.getElementById(`opt-${idx}`).setAttribute("color", "#dc2626");
+        document.getElementById("vr-feedback").setAttribute("value", chosen.feedback);
+        document.getElementById("vr-feedback").setAttribute("color", "#f87171");
+        document.getElementById("vr-score").setAttribute("value", `Bodovi: ${session.score} | Greške: ${session.errors}`);
+      }
+    }
+
+    function animatePacket() {
+      const pkt = document.getElementById("net-packet");
+      pkt.setAttribute("visible", "true");
+      pkt.setAttribute("animation", "property: position; from: -1.8 1.55 -1.15; to: 0.2 1.75 -1.35; dur: 1200; easing: easeOutQuad");
+      setTimeout(() => pkt.setAttribute("visible", "false"), 1300);
+    }
+
+    function finishLevel() {
+      session.finished = true;
+      document.getElementById("vr-prompt").setAttribute("value", "MISIJA USPJEŠNO ZAVRŠENA! Možeš skinuti VR naočale.");
+      document.getElementById("vr-feedback").setAttribute("value", "Rezultat i prijedlog ocjene su poslani u nastavnikovu tablicu.");
+      document.getElementById("vr-score").setAttribute("value", `Konačni bodovi: ${session.score} / 100 | Greške: ${session.errors}`);
+
+      if (GAS_WEBHOOK_URL.startsWith("http")) {
+        fetch(GAS_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ucenik: session.ucenik,
+            razred: session.razred,
+            level: session.levelId,
+            bodovi: session.score,
+            greske: session.errors
+          })
+        });
+      }
+    }
+  </script>
+</body>
+</html>
