@@ -62,21 +62,21 @@
   <!-- 3D VR SCENA -->
   <a-scene vr-mode-ui="enabled: true">
     
-    <!-- KAMERA + HUD ZALIJEPLJEN ZA POGLED (UVIJEK KRISTALNO VIDLJIV KAMO GOD GLEDAŠ) -->
-    <a-entity position="0 1.5 0">
-      <a-camera fov="85" look-controls>
-        <!-- Zeleni nišan -->
+    <!-- KAMERA TOCNO U RAZINI OCIJU (y = 0 na wrapperu, kamera sama stavlja 1.6m!) -->
+    <a-entity id="player-rig" position="0 0 0">
+      <a-camera id="main-cam" fov="80" look-controls>
+        <!-- Zeleni nisan -->
         <a-cursor fuse="true" fuse-timeout="1200" color="#00ff88"
-                  geometry="primitive: ring; radiusInner: 0.015; radiusOuter: 0.028"
+                  geometry="primitive: ring; radiusInner: 0.014; radiusOuter: 0.025"
                   animation__fusing="property: scale; startEvents: fusing; dur: 1200; from: 1 1 1; to: 0.3 0.3 0.3"
                   animation__mouseleave="property: scale; startEvents: mouseleave; dur: 150; to: 1 1 1">
         </a-cursor>
 
-        <!-- DONJI HUD PANEL (Prati pogled učenika na 0.75m ispred očiju - ogromna slova!) -->
-        <a-plane position="0 -0.34 -0.75" width="0.95" height="0.22" color="#020617" material="shader: flat; opacity: 0.92">
-          <a-text id="hud-title" value="MISIJA" position="-0.44 0.065 0.01" width="0.9" wrap-count="38" color="#38bdf8"></a-text>
-          <a-text id="hud-hint" value="Učitavanje uputa..." position="-0.44 -0.015 0.01" width="0.88" wrap-count="36" color="#ffffff"></a-text>
-          <a-text id="hud-status" value="Bodovi: 100 | Greške: 0" position="-0.44 -0.085 0.01" width="0.88" wrap-count="40" color="#10b981"></a-text>
+        <!-- DONJI HUD PANEL (Prati pogled na 0.85m, cista slova bez preklapanja) -->
+        <a-plane position="0 -0.36 -0.85" width="1.05" height="0.24" color="#020617" material="shader: flat; opacity: 0.94">
+          <a-text id="hud-title" value="MISIJA" position="-0.48 0.07 0.01" width="0.95" wrap-count="36" color="#38bdf8"></a-text>
+          <a-text id="hud-hint" value="Ucitavanje uputa..." position="-0.48 -0.01 0.01" width="0.95" wrap-count="38" color="#ffffff"></a-text>
+          <a-text id="hud-status" value="Bodovi: 100 | Greske: 0" position="-0.48 -0.085 0.01" width="0.95" wrap-count="40" color="#10b981"></a-text>
         </a-plane>
       </a-camera>
     </a-entity>
@@ -86,97 +86,102 @@
     <a-plane position="0 0 0" rotation="-90 0 0" width="8" height="8" color="#1e293b"></a-plane>
     <a-light type="ambient" intensity="1.0"></a-light>
 
-    <!-- PULSIRAJUĆI ŽUTI PRSTEN KOJI POKAZUJE GDJE TREBA POGLEDATI -->
-    <a-ring id="guide-ring" position="-0.95 1.45 -0.45" rotation="0 45 0" radius-inner="0.14" radius-outer="0.18" color="#fbbf24"
-            animation="property: scale; from: 0.9 0.9 0.9; to: 1.25 1.25 1.25; dir: alternate; loop: true; dur: 600">
+    <!-- PULSIRAJUCI ZUTI PRSTEN NAVODJENJA -->
+    <a-ring id="guide-ring" position="-1.15 1.55 -0.65" rotation="0 40 0" radius-inner="0.16" radius-outer="0.21" color="#fbbf24"
+            animation="property: scale; from: 0.9 0.9 0.9; to: 1.2 1.2 1.2; dir: alternate; loop: true; dur: 600">
     </a-ring>
 
-    <!-- 1. CENTRALNI KOMUNIKACIJSKI ORMAR (JAKO BLIZU: z = -0.85m, VELIKI PORTOVI) -->
-    <a-box position="0 1.45 -0.95" width="1.15" height="1.1" depth="0.2" color="#020617"></a-box>
+    <!-- 1. CENTRALNI KOMUNIKACIJSKI ORMAR (Tocno u razini ociju y = 1.6m, z = -1.1m) -->
+    <a-box position="0 1.55 -1.2" width="1.6" height="1.2" depth="0.2" color="#020617"></a-box>
 
-    <!-- ROUTER (Gore u ormaru) -->
-    <a-box position="0 1.80 -0.83" width="1.05" height="0.22" depth="0.06" color="#5b21b6">
-      <a-text value="ROUTER (192.168.10.1)" position="-0.48 0.05 0.04" width="1.1" wrap-count="24" color="#fff"></a-text>
-    </a-box>
-    <a-box id="rtr-gig0" class="clickable" position="0.32 1.77 -0.79" width="0.22" height="0.12" depth="0.03" color="#e2e8f0" onclick="handleAction('RTR_GIG0')">
-      <a-text value="Gig0/0" position="-0.09 0 0.02" width="0.6" wrap-count="10" color="#000"></a-text>
-    </a-box>
-    <a-sphere id="led-rtr" position="0.32 1.86 -0.79" radius="0.022" color="#ef4444"></a-sphere>
-
-    <!-- SWITCH (Sredina ormara) -->
-    <a-box position="0 1.45 -0.83" width="1.05" height="0.28" depth="0.06" color="#0284c7">
-      <a-text value="CISCO SWITCH 2960" position="-0.48 0.08 0.04" width="1.1" wrap-count="22" color="#fff"></a-text>
+    <!-- GUMB ZA PRIBLIZAVANJE / UDALJAVANJE OD ORMARA -->
+    <a-box id="zoom-btn" class="clickable" position="0 2.02 -1.08" width="0.65" height="0.14" depth="0.03" color="#334155" onclick="toggleZoom()">
+      <a-text id="zoom-lbl" value="[+] PRIDJI BLIZE ORMARU" position="-0.29 0 0.02" width="0.8" wrap-count="24" color="#38bdf8"></a-text>
     </a-box>
 
-    <!-- Port 1 -->
-    <a-box id="sw-p1" class="clickable" position="-0.36 1.41 -0.79" width="0.20" height="0.14" depth="0.03" color="#e2e8f0" onclick="handleAction('SW_P1')">
-      <a-text value="PORT 1" position="-0.08 0.02 0.02" width="0.6" wrap-count="10" color="#000"></a-text>
-      <a-text id="lbl-p1" value="VLAN 1" position="-0.08 -0.04 0.02" width="0.6" wrap-count="10" color="#334155"></a-text>
+    <!-- ROUTER (Gore u ormaru, y = 1.82m) -->
+    <a-box position="0 1.82 -1.08" width="1.45" height="0.20" depth="0.06" color="#5b21b6">
+      <a-text value="ROUTER (192.168.10.1)" position="-0.66 0 0.04" width="1.1" wrap-count="24" color="#fff"></a-text>
     </a-box>
-    <a-sphere id="led-p1" position="-0.36 1.51 -0.79" radius="0.022" color="#ef4444"></a-sphere>
-
-    <!-- Port 2 -->
-    <a-box id="sw-p2" class="clickable" position="-0.12 1.41 -0.79" width="0.20" height="0.14" depth="0.03" color="#e2e8f0" onclick="handleAction('SW_P2')">
-      <a-text value="PORT 2" position="-0.08 0.02 0.02" width="0.6" wrap-count="10" color="#000"></a-text>
-      <a-text id="lbl-p2" value="VLAN 1" position="-0.08 -0.04 0.02" width="0.6" wrap-count="10" color="#334155"></a-text>
+    <a-box id="rtr-gig0" class="clickable" position="0.48 1.82 -1.03" width="0.26" height="0.13" depth="0.03" color="#e2e8f0" onclick="handleAction('RTR_GIG0')">
+      <a-text value="Gig0/0" position="-0.10 0 0.02" width="0.6" wrap-count="10" color="#000"></a-text>
     </a-box>
-    <a-sphere id="led-p2" position="-0.12 1.51 -0.79" radius="0.022" color="#ef4444"></a-sphere>
+    <a-sphere id="led-rtr" position="0.48 1.91 -1.03" radius="0.022" color="#ef4444"></a-sphere>
 
-    <!-- Port 24 -->
-    <a-box id="sw-p24" class="clickable" position="0.12 1.41 -0.79" width="0.20" height="0.14" depth="0.03" color="#e2e8f0" onclick="handleAction('SW_P24')">
-      <a-text value="PORT 24" position="-0.09 0.02 0.02" width="0.6" wrap-count="10" color="#000"></a-text>
-      <a-text id="lbl-p24" value="Access" position="-0.08 -0.04 0.02" width="0.6" wrap-count="10" color="#334155"></a-text>
-    </a-box>
-    <a-sphere id="led-p24" position="0.12 1.51 -0.79" radius="0.022" color="#ef4444"></a-sphere>
-
-    <!-- SFP 25 -->
-    <a-box id="sw-sfp25" class="clickable" position="0.36 1.41 -0.79" width="0.20" height="0.14" depth="0.03" color="#fbbf24" onclick="handleAction('SW_SFP25')">
-      <a-text value="SFP 25" position="-0.08 0.02 0.02" width="0.6" wrap-count="10" color="#000"></a-text>
-      <a-text value="OPTIKA" position="-0.08 -0.04 0.02" width="0.6" wrap-count="10" color="#000"></a-text>
-    </a-box>
-    <a-sphere id="led-sfp25" position="0.36 1.51 -0.79" radius="0.022" color="#ef4444"></a-sphere>
-
-    <!-- Oštećeni kabel za Level 2 -->
-    <a-box id="broken-cable" class="clickable" position="-0.12 1.12 -0.78" width="0.45" height="0.16" depth="0.04" color="#dc2626" visible="false" onclick="handleAction('BROKEN_CABLE')">
-      <a-text value="OSTECEN KABEL! (ZAMIJENI)" position="-0.20 0 0.03" width="0.75" wrap-count="18" color="#fff"></a-text>
+    <!-- SWITCH (Sredina ormara, y = 1.48m - sirok 1.45m da portovi imaju dosta razmaka!) -->
+    <a-box position="0 1.48 -1.08" width="1.45" height="0.32" depth="0.06" color="#0284c7">
+      <a-text value="CISCO SWITCH 2960" position="-0.66 0.11 0.04" width="1.0" wrap-count="22" color="#fff"></a-text>
     </a-box>
 
-    <!-- 2. LIJEVO: PC BLAGAJNA (Udaljenost 15m od ormara) -->
-    <a-entity position="-0.95 1.45 -0.45" rotation="0 45 0">
-      <a-box id="pc-blagajna" class="clickable" width="0.55" height="0.42" depth="0.06" color="#0f172a" onclick="handleAction('PC_BLAGAJNA')">
-        <a-text value="PC BLAGAJNA\nUdaljenost: 15m\n(UTP Cat6)" position="-0.23 0.04 0.04" width="0.7" wrap-count="16" color="#10b981"></a-text>
+    <!-- Port 1 (x = -0.51) -->
+    <a-box id="sw-p1" class="clickable" position="-0.51 1.44 -1.03" width="0.26" height="0.15" depth="0.03" color="#e2e8f0" onclick="handleAction('SW_P1')">
+      <a-text value="PORT 1" position="-0.10 0.025 0.02" width="0.55" wrap-count="10" color="#000"></a-text>
+      <a-text id="lbl-p1" value="VLAN 1" position="-0.10 -0.04 0.02" width="0.55" wrap-count="10" color="#334155"></a-text>
+    </a-box>
+    <a-sphere id="led-p1" position="-0.51 1.54 -1.03" radius="0.022" color="#ef4444"></a-sphere>
+
+    <!-- Port 2 (x = -0.17) -->
+    <a-box id="sw-p2" class="clickable" position="-0.17 1.44 -1.03" width="0.26" height="0.15" depth="0.03" color="#e2e8f0" onclick="handleAction('SW_P2')">
+      <a-text value="PORT 2" position="-0.10 0.025 0.02" width="0.55" wrap-count="10" color="#000"></a-text>
+      <a-text id="lbl-p2" value="VLAN 1" position="-0.10 -0.04 0.02" width="0.55" wrap-count="10" color="#334155"></a-text>
+    </a-box>
+    <a-sphere id="led-p2" position="-0.17 1.54 -1.03" radius="0.022" color="#ef4444"></a-sphere>
+
+    <!-- Port 24 (x = +0.17) -->
+    <a-box id="sw-p24" class="clickable" position="0.17 1.44 -1.03" width="0.26" height="0.15" depth="0.03" color="#e2e8f0" onclick="handleAction('SW_P24')">
+      <a-text value="PORT 24" position="-0.11 0.025 0.02" width="0.55" wrap-count="10" color="#000"></a-text>
+      <a-text id="lbl-p24" value="Access" position="-0.10 -0.04 0.02" width="0.55" wrap-count="10" color="#334155"></a-text>
+    </a-box>
+    <a-sphere id="led-p24" position="0.17 1.54 -1.03" radius="0.022" color="#ef4444"></a-sphere>
+
+    <!-- SFP 25 (x = +0.51) -->
+    <a-box id="sw-sfp25" class="clickable" position="0.51 1.44 -1.03" width="0.26" height="0.15" depth="0.03" color="#fbbf24" onclick="handleAction('SW_SFP25')">
+      <a-text value="SFP 25" position="-0.10 0.025 0.02" width="0.55" wrap-count="10" color="#000"></a-text>
+      <a-text value="OPTIKA" position="-0.10 -0.04 0.02" width="0.55" wrap-count="10" color="#000"></a-text>
+    </a-box>
+    <a-sphere id="led-sfp25" position="0.51 1.54 -1.03" radius="0.022" color="#ef4444"></a-sphere>
+
+    <!-- Osteceni kabel za Level 2 -->
+    <a-box id="broken-cable" class="clickable" position="-0.17 1.15 -1.02" width="0.65" height="0.16" depth="0.04" color="#dc2626" visible="false" onclick="handleAction('BROKEN_CABLE')">
+      <a-text value="OSTECEN KABEL! (ZAMIJENI)" position="-0.29 0 0.03" width="0.8" wrap-count="24" color="#fff"></a-text>
+    </a-box>
+
+    <!-- 2. LIJEVO: PC BLAGAJNA (U visini ociju y = 1.55m, blizu i pregledno) -->
+    <a-entity position="-1.15 1.55 -0.65" rotation="0 40 0">
+      <a-box id="pc-blagajna" class="clickable" width="0.65" height="0.48" depth="0.06" color="#0f172a" onclick="handleAction('PC_BLAGAJNA')">
+        <a-text value="PC BLAGAJNA\nUdaljenost: 15m\nMedij: UTP Cat6" position="-0.28 0.05 0.04" width="0.75" wrap-count="18" color="#10b981"></a-text>
       </a-box>
     </a-entity>
 
-    <!-- 3. DESNO: SKLADIŠTE (Udaljenost 140m od ormara) -->
-    <a-entity position="0.95 1.45 -0.45" rotation="0 -45 0">
-      <a-box id="pc-skladiste" class="clickable" width="0.55" height="0.42" depth="0.06" color="#0f172a" onclick="handleAction('PC_SKLADISTE')">
-        <a-text value="PC SKLADISTE\nUdaljenost: 140m\n(Optika LC)" position="-0.23 0.04 0.04" width="0.7" wrap-count="16" color="#fbbf24"></a-text>
+    <!-- 3. DESNO: SKLADISTE (U visini ociju y = 1.55m) -->
+    <a-entity position="1.15 1.55 -0.65" rotation="0 -40 0">
+      <a-box id="pc-skladiste" class="clickable" width="0.65" height="0.48" depth="0.06" color="#0f172a" onclick="handleAction('PC_SKLADISTE')">
+        <a-text value="PC SKLADISTE\nUdaljenost: 140m\nMedij: Optika LC" position="-0.28 0.05 0.04" width="0.75" wrap-count="18" color="#fbbf24"></a-text>
       </a-box>
     </a-entity>
 
-    <!-- FIZIČKI 3D KABELI KOJI SE POJAVLJUJU KAD IH UČENIK SPOJI -->
-    <a-cylinder id="wire-blagajna" position="-0.65 1.42 -0.62" rotation="0 30 90" radius="0.015" height="0.65" color="#10b981" visible="false"></a-cylinder>
-    <a-cylinder id="wire-skladiste" position="0.65 1.42 -0.62" rotation="0 -30 90" radius="0.015" height="0.65" color="#fbbf24" visible="false"></a-cylinder>
+    <!-- FIZICKI 3D KABELI KOJI SE POJAVLJUJU KAD IH UCENIK SPOJI -->
+    <a-cylinder id="wire-blagajna" position="-0.82 1.48 -0.82" rotation="0 35 90" radius="0.015" height="0.75" color="#10b981" visible="false"></a-cylinder>
+    <a-cylinder id="wire-skladiste" position="0.82 1.48 -0.82" rotation="0 -35 90" radius="0.015" height="0.75" color="#fbbf24" visible="false"></a-cylinder>
 
   </a-scene>
 
   <script>
     const GAS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxwX_Ze8YeDFgeK920zLxKZun3Ya5-mVuBlsPO-CT945eVxSd9LXi3Q1Iaxlamm0Jvk/exec";
 
-    // Pozicije žutog prstena za navođenje za svaki objekt
     const GUIDE_POSITIONS = {
-      PC_BLAGAJNA: { pos: "-0.95 1.45 -0.43", rot: "0 45 0" },
-      PC_SKLADISTE: { pos: "0.95 1.45 -0.43", rot: "0 -45 0" },
-      SW_P1: { pos: "-0.36 1.41 -0.76", rot: "0 0 0" },
-      SW_P2: { pos: "-0.12 1.41 -0.76", rot: "0 0 0" },
-      SW_P24: { pos: "0.12 1.41 -0.76", rot: "0 0 0" },
-      SW_SFP25: { pos: "0.36 1.41 -0.76", rot: "0 0 0" },
-      RTR_GIG0: { pos: "0.32 1.77 -0.76", rot: "0 0 0" },
-      BROKEN_CABLE: { pos: "-0.12 1.12 -0.74", rot: "0 0 0" }
+      PC_BLAGAJNA: { pos: "-1.15 1.55 -0.61", rot: "0 40 0" },
+      PC_SKLADISTE: { pos: "1.15 1.55 -0.61", rot: "0 -40 0" },
+      SW_P1: { pos: "-0.51 1.44 -1.00", rot: "0 0 0" },
+      SW_P2: { pos: "-0.17 1.44 -1.00", rot: "0 0 0" },
+      SW_P24: { pos: "0.17 1.44 -1.00", rot: "0 0 0" },
+      SW_SFP25: { pos: "0.51 1.44 -1.00", rot: "0 0 0" },
+      RTR_GIG0: { pos: "0.48 1.82 -1.00", rot: "0 0 0" },
+      BROKEN_CABLE: { pos: "-0.17 1.15 -0.98", rot: "0 0 0" }
     };
 
     let serverConfig = { level: 1, lozinka: "UTR2026" };
+    let isZoomed = false;
     let state = {
       ucenik: "", razred: "", level: 1,
       stepIdx: 0, score: 100, errors: 0, finished: false
@@ -204,11 +209,24 @@
         });
     };
 
+    function toggleZoom() {
+      const rig = document.getElementById("player-rig");
+      const lbl = document.getElementById("zoom-lbl");
+      isZoomed = !isZoomed;
+      if (isZoomed) {
+        rig.setAttribute("position", "0 0 -0.45");
+        lbl.setAttribute("value", "[-] UDALJI SE (PREGLED SOBE)");
+      } else {
+        rig.setAttribute("position", "0 0 0");
+        lbl.setAttribute("value", "[+] PRIDJI BLIZE ORMARU");
+      }
+    }
+
     function startGame() {
       const name = document.getElementById("student-name").value.trim();
       const pass = document.getElementById("class-pass").value.trim();
-      if (!name) { alert("Upiši ime i prezime!"); return; }
-      if (pass !== serverConfig.lozinka) { alert("Pogrešna lozinka sata!"); return; }
+      if (!name) { alert("Upisi ime i prezime!"); return; }
+      if (pass !== serverConfig.lozinka) { alert("Pogresna lozinka sata!"); return; }
 
       state.ucenik = name;
       state.razred = document.getElementById("student-class").value;
@@ -245,7 +263,7 @@
       const step = m.steps[state.stepIdx];
       document.getElementById("hud-hint").setAttribute("value", step.hint);
       document.getElementById("hud-hint").setAttribute("color", "#ffffff");
-      document.getElementById("hud-status").setAttribute("value", `Bodovi: ${state.score} | Greške: ${state.errors}`);
+      document.getElementById("hud-status").setAttribute("value", `Bodovi: ${state.score} | Greske: ${state.errors}`);
 
       const guide = GUIDE_POSITIONS[step.target];
       if (guide) {
@@ -263,13 +281,12 @@
       if (clickedId !== expectedTarget) {
         state.errors++;
         state.score = Math.max(0, state.score - 10);
-        document.getElementById("hud-hint").setAttribute("value", `POGREŠNO! Pogledaj gdje pokazuje žuti prsten!`);
+        document.getElementById("hud-hint").setAttribute("value", `POGRESNO! Pogledaj gdje pokazuje zuti prsten!`);
         document.getElementById("hud-hint").setAttribute("color", "#f87171");
-        document.getElementById("hud-status").setAttribute("value", `Bodovi: ${state.score} | Greške: ${state.errors}`);
+        document.getElementById("hud-status").setAttribute("value", `Bodovi: ${state.score} | Greske: ${state.errors}`);
         return;
       }
 
-      // Vizualni efekt u 3D prostoru za svaki izvršeni korak
       if (state.level === 1) {
         if (clickedId === "SW_P1") {
           document.getElementById("wire-blagajna").setAttribute("visible", "true");
@@ -311,10 +328,10 @@
     function finishAll() {
       state.finished = true;
       document.getElementById("guide-ring").setAttribute("visible", "false");
-      document.getElementById("hud-title").setAttribute("value", "MISIJA ZAVRŠENA! Skini VR naočale.");
+      document.getElementById("hud-title").setAttribute("value", "MISIJA ZAVRSENA! Skini VR naocale.");
       document.getElementById("hud-hint").setAttribute("value", "Sve veze i postavke su ispravne!");
       document.getElementById("hud-hint").setAttribute("color", "#34d399");
-      document.getElementById("hud-status").setAttribute("value", `Konačni bodovi: ${state.score}/100 | Greške: ${state.errors}`);
+      document.getElementById("hud-status").setAttribute("value", `Konacni bodovi: ${state.score}/100 | Greske: ${state.errors}`);
 
       if (GAS_WEBHOOK_URL.startsWith("http")) {
         fetch(GAS_WEBHOOK_URL, {
